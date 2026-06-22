@@ -1,0 +1,599 @@
+<!DOCTYPE html>
+<script type="application/json" id="cowork-artifact-meta">
+{
+  "name": "Luna Form Html",
+  "schemaVersion": 1,
+  "description": "Formulário de pesquisa da Selene estilo Typeform — identidade visual grego-lunar com paleta Egeu/mármore/prata. Uma pergunta por vez, animado, navegação por teclado. Integra com Formspree."
+}
+</script>
+<html lang="pt-BR">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Selene — Pesquisa</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:wght@300;400;500&family=Poppins:wght@300;400;500;600&display=swap" rel="stylesheet">
+<style>
+  :root {
+    --egeu: #0A4F5E;
+    --turquesa: #0D5C63;
+    --noite: #1A3D47;
+    --prata: #B8D4D9;
+    --agua: #D6EAE8;
+    --marmore: #F5F2EE;
+    --marmore-dark: #EBE7E2;
+    --text: #1A3D47;
+    --muted: #6A9AA6;
+    --white: #FFFFFF;
+  }
+
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+
+  body {
+    font-family: 'Poppins', sans-serif;
+    background: var(--marmore);
+    color: var(--text);
+    min-height: 100vh;
+    display: flex;
+    flex-direction: column;
+  }
+
+  /* PROGRESS */
+  .progress-track { position: fixed; top: 0; left: 0; width: 100%; height: 3px; background: var(--agua); z-index: 100; }
+  .progress-fill { height: 100%; background: linear-gradient(90deg, var(--prata), var(--egeu)); transition: width 0.6s ease; }
+
+  /* TOP BAR */
+  .top-bar {
+    position: fixed; top: 3px; left: 0; width: 100%;
+    padding: 18px 36px;
+    display: flex; align-items: center; justify-content: space-between;
+    z-index: 99;
+    background: rgba(245,242,238,0.92);
+    backdrop-filter: blur(12px);
+    border-bottom: 1px solid rgba(184,212,217,0.3);
+  }
+  .logo {
+    font-family: 'Cormorant Garamond', serif;
+    font-size: 1.5rem; font-weight: 400;
+    color: var(--egeu); letter-spacing: 5px; text-transform: uppercase;
+    display: flex; align-items: center; gap: 10px;
+  }
+  .logo-moon { font-size: 1.1rem; }
+  .step-counter { font-size: 0.75rem; color: var(--muted); font-weight: 500; letter-spacing: 1px; }
+
+  /* MAIN */
+  .form-container {
+    flex: 1; display: flex; align-items: center; justify-content: center;
+    padding: 100px 24px 110px; min-height: 100vh;
+  }
+
+  /* SCREENS */
+  .screen { display: none; width: 100%; max-width: 620px; animation: fadeUp 0.45s ease; }
+  .screen.active { display: block; }
+
+  @keyframes fadeUp {
+    from { opacity: 0; transform: translateY(20px); }
+    to   { opacity: 1; transform: translateY(0); }
+  }
+
+  /* WELCOME */
+  .welcome-symbol {
+    font-size: 3.5rem; text-align: center; margin-bottom: 24px;
+    animation: glow 4s ease-in-out infinite;
+  }
+  @keyframes glow {
+    0%, 100% { opacity: 1; transform: translateY(0) scale(1); }
+    50% { opacity: 0.85; transform: translateY(-6px) scale(1.05); }
+  }
+  .welcome-title {
+    font-family: 'Cormorant Garamond', serif;
+    font-size: clamp(2rem, 6vw, 3.2rem);
+    font-weight: 400; text-align: center;
+    color: var(--egeu); line-height: 1.2; margin-bottom: 18px;
+    letter-spacing: 1px;
+  }
+  .welcome-sub {
+    font-size: 0.95rem; color: var(--muted); text-align: center;
+    line-height: 1.8; margin-bottom: 36px; max-width: 460px;
+    margin-left: auto; margin-right: auto; font-weight: 300;
+  }
+  .welcome-chips { display: flex; gap: 10px; justify-content: center; flex-wrap: wrap; margin-bottom: 40px; }
+  .chip {
+    background: var(--white); border: 1px solid var(--agua);
+    border-radius: 20px; padding: 6px 16px;
+    font-size: 0.78rem; color: var(--muted); font-weight: 500; letter-spacing: 0.3px;
+  }
+
+  /* QUESTION */
+  .q-label {
+    font-size: 0.68rem; font-weight: 600; text-transform: uppercase;
+    letter-spacing: 2px; color: var(--prata); margin-bottom: 14px;
+  }
+  .q-title {
+    font-family: 'Cormorant Garamond', serif;
+    font-size: clamp(1.4rem, 4vw, 2rem);
+    font-weight: 400; line-height: 1.35; margin-bottom: 8px; color: var(--egeu);
+    letter-spacing: 0.5px;
+  }
+  .q-hint { font-size: 0.83rem; color: var(--muted); margin-bottom: 28px; font-weight: 300; }
+
+  /* OPTIONS */
+  .options { display: flex; flex-direction: column; gap: 10px; }
+  .opt {
+    display: flex; align-items: center; gap: 14px;
+    padding: 15px 20px;
+    border: 1px solid rgba(184,212,217,0.5);
+    border-radius: 12px; cursor: pointer;
+    background: rgba(255,255,255,0.7);
+    backdrop-filter: blur(4px);
+    transition: all 0.2s;
+    user-select: none;
+  }
+  .opt:hover { border-color: var(--prata); background: rgba(255,255,255,0.95); transform: translateX(5px); }
+  .opt.selected {
+    border-color: var(--egeu);
+    background: rgba(10,79,94,0.06);
+    transform: translateX(5px);
+  }
+  .opt-key {
+    width: 30px; height: 30px; border-radius: 7px;
+    border: 1px solid var(--agua);
+    display: flex; align-items: center; justify-content: center;
+    font-size: 0.72rem; font-weight: 600; color: var(--muted);
+    flex-shrink: 0; transition: all 0.2s; background: var(--marmore);
+    letter-spacing: 0.5px;
+  }
+  .opt.selected .opt-key {
+    background: var(--egeu); border-color: var(--egeu);
+    color: var(--marmore);
+  }
+  .opt-text { font-size: 0.92rem; font-weight: 400; color: var(--text); }
+
+  /* SCALE */
+  .scale-row { display: flex; gap: 10px; flex-wrap: wrap; }
+  .scale-btn {
+    width: 54px; height: 54px; border-radius: 10px;
+    border: 1px solid rgba(184,212,217,0.5);
+    background: rgba(255,255,255,0.7);
+    font-size: 1rem; font-weight: 500; color: var(--muted); cursor: pointer;
+    transition: all 0.2s; font-family: 'Poppins', sans-serif;
+  }
+  .scale-btn:hover { border-color: var(--egeu); color: var(--egeu); }
+  .scale-btn.selected {
+    background: var(--egeu); border-color: var(--egeu);
+    color: var(--marmore); transform: scale(1.08);
+  }
+  .scale-labels {
+    display: flex; justify-content: space-between;
+    font-size: 0.72rem; color: var(--muted); margin-top: 10px;
+    width: 100%; max-width: 320px; font-weight: 300; letter-spacing: 0.3px;
+  }
+
+  /* TEXTAREA */
+  .q-textarea {
+    width: 100%; padding: 16px 20px;
+    border: 1px solid rgba(184,212,217,0.5); border-radius: 12px;
+    font-size: 0.95rem; font-family: 'Poppins', sans-serif; font-weight: 300;
+    color: var(--text); resize: vertical; min-height: 120px;
+    background: rgba(255,255,255,0.7); outline: none; transition: border 0.2s;
+    line-height: 1.7;
+  }
+  .q-textarea:focus { border-color: var(--egeu); background: rgba(255,255,255,0.95); }
+  .q-textarea::placeholder { color: var(--prata); }
+
+  /* INPUT */
+  .q-input {
+    width: 100%; padding: 16px 20px;
+    border: 1px solid rgba(184,212,217,0.5); border-radius: 12px;
+    font-size: 0.95rem; font-family: 'Poppins', sans-serif; font-weight: 300;
+    color: var(--text); background: rgba(255,255,255,0.7); outline: none;
+    transition: border 0.2s;
+  }
+  .q-input:focus { border-color: var(--egeu); background: rgba(255,255,255,0.95); }
+  .q-input::placeholder { color: var(--prata); }
+  .optional-tag {
+    font-size: 0.68rem; background: var(--agua); color: var(--egeu);
+    border-radius: 6px; padding: 2px 8px; margin-left: 10px;
+    font-weight: 500; letter-spacing: 0.5px; vertical-align: middle;
+  }
+
+  /* KEY HINT */
+  .key-hint { font-size: 0.72rem; color: var(--prata); margin-top: 18px; letter-spacing: 0.3px; }
+  .key-hint kbd {
+    background: var(--white); border: 1px solid var(--agua);
+    border-radius: 4px; padding: 1px 6px; font-size: 0.65rem; font-family: monospace;
+    color: var(--muted);
+  }
+
+  /* THANK YOU */
+  .thank-symbol { font-size: 4.5rem; text-align: center; margin-bottom: 24px; }
+  .thank-title {
+    font-family: 'Cormorant Garamond', serif;
+    font-size: clamp(1.8rem, 5vw, 2.6rem); font-weight: 400;
+    text-align: center; color: var(--egeu); letter-spacing: 2px;
+    text-transform: uppercase; margin-bottom: 16px;
+  }
+  .thank-sub { font-size: 0.95rem; color: var(--muted); text-align: center; line-height: 1.8; font-weight: 300; }
+
+  /* BOTTOM BAR */
+  .bottom-bar {
+    position: fixed; bottom: 0; left: 0; width: 100%;
+    padding: 16px 36px;
+    display: flex; align-items: center; justify-content: space-between;
+    background: rgba(245,242,238,0.92); backdrop-filter: blur(12px);
+    border-top: 1px solid rgba(184,212,217,0.3);
+  }
+  .btn-back {
+    background: transparent; border: none; color: var(--muted);
+    font-size: 0.85rem; font-weight: 500; cursor: pointer;
+    font-family: 'Poppins', sans-serif;
+    display: flex; align-items: center; gap: 6px;
+    padding: 10px 0; transition: color 0.2s; letter-spacing: 0.3px;
+  }
+  .btn-back:hover { color: var(--egeu); }
+  .btn-back.invisible { visibility: hidden; }
+  .btn-next {
+    background: var(--egeu); color: var(--marmore);
+    border: none; border-radius: 10px;
+    padding: 12px 32px; font-size: 0.9rem; font-weight: 500;
+    cursor: pointer; font-family: 'Poppins', sans-serif;
+    letter-spacing: 1px; text-transform: uppercase;
+    transition: all 0.2s;
+    display: flex; align-items: center; gap: 8px;
+  }
+  .btn-next:hover { background: var(--noite); transform: translateY(-1px); }
+  .btn-next:disabled { opacity: 0.35; cursor: not-allowed; transform: none; }
+
+  /* BG DECORATION */
+  body::before {
+    content: ''; position: fixed; top: -120px; right: -120px;
+    width: 400px; height: 400px; border-radius: 50%;
+    border: 1px solid rgba(184,212,217,0.25); pointer-events: none;
+  }
+  body::after {
+    content: ''; position: fixed; bottom: -100px; left: -100px;
+    width: 320px; height: 320px; border-radius: 50%;
+    border: 1px solid rgba(184,212,217,0.18); pointer-events: none;
+  }
+
+  @media (max-width: 480px) {
+    .top-bar, .bottom-bar { padding: 14px 20px; }
+    .scale-btn { width: 44px; height: 44px; }
+  }
+</style>
+</head>
+<body>
+
+<div class="progress-track">
+  <div class="progress-fill" id="progress" style="width:0%"></div>
+</div>
+
+<div class="top-bar">
+  <div class="logo"><span class="logo-moon">🌙</span> Selene</div>
+  <div class="step-counter" id="step-counter"></div>
+</div>
+
+<div class="form-container">
+
+  <!-- WELCOME -->
+  <div class="screen active" id="screen-welcome">
+    <div class="welcome-symbol">🌙</div>
+    <h1 class="welcome-title">Nos conta um pouco sobre você</h1>
+    <p class="welcome-sub">Estamos construindo a Selene — uma IA feita para mulheres que respeita o ritmo natural do corpo. Suas respostas moldam tudo. Leva menos de 7 minutos.</p>
+    <div class="welcome-chips">
+      <div class="chip">⏱ 7 minutos</div>
+      <div class="chip">🔒 100% anônimo</div>
+      <div class="chip">🌙 10 perguntas</div>
+    </div>
+  </div>
+
+  <!-- Q1 -->
+  <div class="screen" id="screen-1">
+    <div class="q-label">Pergunta 1 de 10</div>
+    <div class="q-title">Qual é o seu perfil?</div>
+    <div class="q-hint">Escolha a opção que mais combina com você.</div>
+    <div class="options">
+      <div class="opt" onclick="selectOpt(this,'q1')" data-value="Empreendedora">
+        <div class="opt-key">A</div><div class="opt-text">🏢 Empreendedora / dona do próprio negócio</div>
+      </div>
+      <div class="opt" onclick="selectOpt(this,'q1')" data-value="CLT/Freelancer">
+        <div class="opt-key">B</div><div class="opt-text">💼 Profissional CLT / freelancer</div>
+      </div>
+      <div class="opt" onclick="selectOpt(this,'q1')" data-value="Estudante">
+        <div class="opt-key">C</div><div class="opt-text">📚 Estudante</div>
+      </div>
+      <div class="opt" onclick="selectOpt(this,'q1')" data-value="Mãe">
+        <div class="opt-key">D</div><div class="opt-text">🏠 Mãe / cuida de casa e família</div>
+      </div>
+    </div>
+    <div class="key-hint">Teclas <kbd>A</kbd> <kbd>B</kbd> <kbd>C</kbd> <kbd>D</kbd> · <kbd>Enter</kbd> para avançar</div>
+  </div>
+
+  <!-- Q2 -->
+  <div class="screen" id="screen-2">
+    <div class="q-label">Pergunta 2 de 10</div>
+    <div class="q-title">Quanto tempo você investe em autocuidado por semana?</div>
+    <div class="options">
+      <div class="opt" onclick="selectOpt(this,'q2')" data-value="Quase nenhum">
+        <div class="opt-key">A</div><div class="opt-text">Quase nenhum — não sobra tempo</div>
+      </div>
+      <div class="opt" onclick="selectOpt(this,'q2')" data-value="Até 2h">
+        <div class="opt-key">B</div><div class="opt-text">Até 2 horas por semana</div>
+      </div>
+      <div class="opt" onclick="selectOpt(this,'q2')" data-value="2h a 5h">
+        <div class="opt-key">C</div><div class="opt-text">De 2 a 5 horas por semana</div>
+      </div>
+      <div class="opt" onclick="selectOpt(this,'q2')" data-value="Mais de 5h">
+        <div class="opt-key">D</div><div class="opt-text">Mais de 5 horas — é prioridade pra mim</div>
+      </div>
+    </div>
+    <div class="key-hint">Teclas <kbd>A</kbd> <kbd>B</kbd> <kbd>C</kbd> <kbd>D</kbd> · <kbd>Enter</kbd> para avançar</div>
+  </div>
+
+  <!-- Q3 -->
+  <div class="screen" id="screen-3">
+    <div class="q-label">Pergunta 3 de 10</div>
+    <div class="q-title">Você já percebeu que seu ciclo menstrual afeta sua energia e produtividade?</div>
+    <div class="options">
+      <div class="opt" onclick="selectOpt(this,'q3')" data-value="Sim, claramente">
+        <div class="opt-key">A</div><div class="opt-text">Sim, claramente — isso me afeta muito</div>
+      </div>
+      <div class="opt" onclick="selectOpt(this,'q3')" data-value="Às vezes">
+        <div class="opt-key">B</div><div class="opt-text">Às vezes, dependendo do mês</div>
+      </div>
+      <div class="opt" onclick="selectOpt(this,'q3')" data-value="Nunca pensei nisso">
+        <div class="opt-key">C</div><div class="opt-text">Nunca parei para pensar nisso</div>
+      </div>
+      <div class="opt" onclick="selectOpt(this,'q3')" data-value="Não percebo diferença">
+        <div class="opt-key">D</div><div class="opt-text">Não percebo diferença</div>
+      </div>
+    </div>
+    <div class="key-hint">Teclas <kbd>A</kbd> <kbd>B</kbd> <kbd>C</kbd> <kbd>D</kbd> · <kbd>Enter</kbd> para avançar</div>
+  </div>
+
+  <!-- Q4 -->
+  <div class="screen" id="screen-4">
+    <div class="q-label">Pergunta 4 de 10</div>
+    <div class="q-title">Em qual fase você sente mais dificuldade no trabalho ou na rotina?</div>
+    <div class="options">
+      <div class="opt" onclick="selectOpt(this,'q4')" data-value="Menstruação">
+        <div class="opt-key">A</div><div class="opt-text">🩸 Menstruação (primeiros dias)</div>
+      </div>
+      <div class="opt" onclick="selectOpt(this,'q4')" data-value="TPM/pré-menstrual">
+        <div class="opt-key">B</div><div class="opt-text">😤 TPM / pré-menstrual</div>
+      </div>
+      <div class="opt" onclick="selectOpt(this,'q4')" data-value="Varia muito">
+        <div class="opt-key">C</div><div class="opt-text">🌀 Varia muito, sem padrão claro</div>
+      </div>
+      <div class="opt" onclick="selectOpt(this,'q4')" data-value="Não sei identificar">
+        <div class="opt-key">D</div><div class="opt-text">🤷 Não sei identificar</div>
+      </div>
+    </div>
+    <div class="key-hint">Teclas <kbd>A</kbd> <kbd>B</kbd> <kbd>C</kbd> <kbd>D</kbd> · <kbd>Enter</kbd> para avançar</div>
+  </div>
+
+  <!-- Q5 -->
+  <div class="screen" id="screen-5">
+    <div class="q-label">Pergunta 5 de 10</div>
+    <div class="q-title">Se você pudesse mudar uma coisa sobre como sua rotina te trata durante a menstruação ou TPM, o que seria?</div>
+    <div class="q-hint">Responda livremente — não existe resposta certa.</div>
+    <textarea class="q-textarea" id="q5-text" placeholder="Ex: queria poder trabalhar menos sem culpa, queria ter mais energia, queria que as pessoas ao meu redor entendessem..."></textarea>
+  </div>
+
+  <!-- Q6 -->
+  <div class="screen" id="screen-6">
+    <div class="q-label">Pergunta 6 de 10</div>
+    <div class="q-title">Você usa algum app para acompanhar seu ciclo ou bem-estar hoje?</div>
+    <div class="options">
+      <div class="opt" onclick="selectOpt(this,'q6')" data-value="Sim, regularmente">
+        <div class="opt-key">A</div><div class="opt-text">Sim, uso regularmente (Flo, Clue, etc.)</div>
+      </div>
+      <div class="opt" onclick="selectOpt(this,'q6')" data-value="Já usei, parei">
+        <div class="opt-key">B</div><div class="opt-text">Já usei, mas parei</div>
+      </div>
+      <div class="opt" onclick="selectOpt(this,'q6')" data-value="Não uso app">
+        <div class="opt-key">C</div><div class="opt-text">Não uso app, marco no calendário</div>
+      </div>
+      <div class="opt" onclick="selectOpt(this,'q6')" data-value="Não acompanho">
+        <div class="opt-key">D</div><div class="opt-text">Não acompanho</div>
+      </div>
+    </div>
+    <div class="key-hint">Teclas <kbd>A</kbd> <kbd>B</kbd> <kbd>C</kbd> <kbd>D</kbd> · <kbd>Enter</kbd> para avançar</div>
+  </div>
+
+  <!-- Q7 -->
+  <div class="screen" id="screen-7">
+    <div class="q-label">Pergunta 7 de 10</div>
+    <div class="q-title">Uma IA que personalizasse sua rotina de trabalho, treino e bem-estar conforme seu ciclo seria útil para você?</div>
+    <div class="q-hint">1 = nada útil · 5 = muito útil</div>
+    <div class="scale-row">
+      <button class="scale-btn" onclick="selectScale(this,'q7','1')">1</button>
+      <button class="scale-btn" onclick="selectScale(this,'q7','2')">2</button>
+      <button class="scale-btn" onclick="selectScale(this,'q7','3')">3</button>
+      <button class="scale-btn" onclick="selectScale(this,'q7','4')">4</button>
+      <button class="scale-btn" onclick="selectScale(this,'q7','5')">5</button>
+    </div>
+    <div class="scale-labels"><span>Nada útil</span><span>Muito útil</span></div>
+  </div>
+
+  <!-- Q8 -->
+  <div class="screen" id="screen-8">
+    <div class="q-label">Pergunta 8 de 10</div>
+    <div class="q-title">Qual dessas funções seria mais valiosa para você numa IA assim?</div>
+    <div class="options">
+      <div class="opt" onclick="selectOpt(this,'q8')" data-value="Planejar semana">
+        <div class="opt-key">A</div><div class="opt-text">📅 Planejar minha semana respeitando meu ciclo</div>
+      </div>
+      <div class="opt" onclick="selectOpt(this,'q8')" data-value="Treino e alimentação">
+        <div class="opt-key">B</div><div class="opt-text">💪 Sugerir treinos e alimentação por fase</div>
+      </div>
+      <div class="opt" onclick="selectOpt(this,'q8')" data-value="Apoio emocional">
+        <div class="opt-key">C</div><div class="opt-text">🧘 Me apoiar emocionalmente nas fases difíceis</div>
+      </div>
+      <div class="opt" onclick="selectOpt(this,'q8')" data-value="Amiga que entende">
+        <div class="opt-key">D</div><div class="opt-text">💬 Ser uma amiga que entende meu ciclo</div>
+      </div>
+    </div>
+    <div class="key-hint">Teclas <kbd>A</kbd> <kbd>B</kbd> <kbd>C</kbd> <kbd>D</kbd> · <kbd>Enter</kbd> para avançar</div>
+  </div>
+
+  <!-- Q9 -->
+  <div class="screen" id="screen-9">
+    <div class="q-label">Pergunta 9 de 10</div>
+    <div class="q-title">Quanto você pagaria por mês por uma IA assim, se ela realmente funcionasse para você?</div>
+    <div class="options">
+      <div class="opt" onclick="selectOpt(this,'q9')" data-value="Gratuita">
+        <div class="opt-key">A</div><div class="opt-text">Nada — só usaria se fosse gratuita</div>
+      </div>
+      <div class="opt" onclick="selectOpt(this,'q9')" data-value="Até R$19,90">
+        <div class="opt-key">B</div><div class="opt-text">Até R$ 19,90 / mês</div>
+      </div>
+      <div class="opt" onclick="selectOpt(this,'q9')" data-value="R$20-R$49">
+        <div class="opt-key">C</div><div class="opt-text">De R$ 20 a R$ 49 / mês</div>
+      </div>
+      <div class="opt" onclick="selectOpt(this,'q9')" data-value="Mais de R$50">
+        <div class="opt-key">D</div><div class="opt-text">Mais de R$ 50 / mês se valer muito</div>
+      </div>
+    </div>
+    <div class="key-hint">Teclas <kbd>A</kbd> <kbd>B</kbd> <kbd>C</kbd> <kbd>D</kbd> · <kbd>Enter</kbd> para avançar</div>
+  </div>
+
+  <!-- Q10 -->
+  <div class="screen" id="screen-10">
+    <div class="q-label">Última pergunta <span class="optional-tag">opcional</span></div>
+    <div class="q-title">Deixa seu e-mail para ser uma das primeiras a encontrar a Selene 🌙</div>
+    <div class="q-hint">Prometemos apenas mensagens que valem a leitura.</div>
+    <input class="q-input" type="email" id="q10-email" placeholder="seuemail@exemplo.com">
+  </div>
+
+  <!-- THANKS -->
+  <div class="screen" id="screen-thanks">
+    <div class="thank-symbol">🌙</div>
+    <div class="thank-title">Obrigada</div>
+    <p class="thank-sub">Suas respostas vão ajudar a construir uma IA que verdadeiramente respeita e compreende as mulheres.<br><br>Em breve você será uma das primeiras a conhecer a Selene. 💙</p>
+  </div>
+
+</div>
+
+<!-- BOTTOM NAV -->
+<div class="bottom-bar" id="bottom-bar">
+  <button class="btn-back invisible" id="btn-back" onclick="prevScreen()">← Voltar</button>
+  <button class="btn-next" id="btn-next" onclick="nextScreen()">Começar →</button>
+</div>
+
+<script>
+  const TOTAL_Q = 10;
+  let current = 0;
+  const answers = {};
+
+  function showScreen(n) {
+    document.querySelectorAll('.screen').forEach(s => s.classList.remove('active'));
+    if (n === 0) {
+      document.getElementById('screen-welcome').classList.add('active');
+      document.getElementById('step-counter').textContent = '';
+      document.getElementById('progress').style.width = '0%';
+      document.getElementById('btn-back').classList.add('invisible');
+      document.getElementById('btn-next').textContent = 'Começar →';
+      document.getElementById('btn-next').disabled = false;
+    } else if (n <= TOTAL_Q) {
+      document.getElementById('screen-' + n).classList.add('active');
+      document.getElementById('step-counter').textContent = n + ' · ' + TOTAL_Q;
+      document.getElementById('progress').style.width = ((n - 1) / TOTAL_Q * 100) + '%';
+      document.getElementById('btn-back').classList.remove('invisible');
+      document.getElementById('btn-next').textContent = n === TOTAL_Q ? 'Enviar →' : 'Próxima →';
+      updateNextBtn(n);
+    } else {
+      document.getElementById('screen-thanks').classList.add('active');
+      document.getElementById('progress').style.width = '100%';
+      document.getElementById('bottom-bar').style.display = 'none';
+      document.getElementById('step-counter').textContent = '✦ Concluído';
+      submitForm();
+    }
+    current = n;
+    window.scrollTo(0, 0);
+  }
+
+  function nextScreen() {
+    if (current === 0) { showScreen(1); return; }
+    if (!canProceed(current)) return;
+    if (current === TOTAL_Q) { showScreen(TOTAL_Q + 1); return; }
+    showScreen(current + 1);
+  }
+
+  function prevScreen() { if (current > 0) showScreen(current - 1); }
+
+  function canProceed(n) {
+    if (n === 5 || n === 10) return true;
+    return !!answers['q' + n];
+  }
+
+  function updateNextBtn(n) {
+    document.getElementById('btn-next').disabled = (n !== 5 && n !== 10 && !answers['q' + n]);
+  }
+
+  function selectOpt(el, key) {
+    el.closest('.options').querySelectorAll('.opt').forEach(o => o.classList.remove('selected'));
+    el.classList.add('selected');
+    answers[key] = el.dataset.value;
+    updateNextBtn(current);
+    setTimeout(() => { if (canProceed(current)) nextScreen(); }, 380);
+  }
+
+  function selectScale(el, key, val) {
+    el.closest('.scale-row').querySelectorAll('.scale-btn').forEach(b => b.classList.remove('selected'));
+    el.classList.add('selected');
+    answers[key] = val;
+    updateNextBtn(current);
+    setTimeout(() => nextScreen(), 380);
+  }
+
+  document.addEventListener('keydown', (e) => {
+    if (current === 0) { if (e.key === 'Enter') nextScreen(); return; }
+    if (current === 5 || current === 10) {
+      if (e.key === 'Enter' && !e.shiftKey) { e.preventDefault(); nextScreen(); }
+      return;
+    }
+    if (current === 7) {
+      const map = {'1':0,'2':1,'3':2,'4':3,'5':4};
+      if (map[e.key] !== undefined) document.querySelectorAll('#screen-7 .scale-btn')[map[e.key]].click();
+      if (e.key === 'Enter') nextScreen();
+      return;
+    }
+    const map = {a:0,b:1,c:2,d:3};
+    const k = e.key.toLowerCase();
+    if (map[k] !== undefined) {
+      const opts = document.querySelectorAll('#screen-' + current + ' .opt');
+      if (opts[map[k]]) opts[map[k]].click();
+    }
+    if (e.key === 'Enter') nextScreen();
+  });
+
+  function submitForm() {
+    answers.q5 = document.getElementById('q5-text').value || '(não respondeu)';
+    answers.q10 = document.getElementById('q10-email').value || '(não informou)';
+
+    // ↓ Substitua pelo seu endpoint do Formspree após criar conta em formspree.io
+    const FORMSPREE_URL = 'https://formspree.io/f/mqevkzvq';
+
+    fetch(FORMSPREE_URL, {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json', 'Accept': 'application/json' },
+      body: JSON.stringify({
+        'Perfil': answers.q1 || '',
+        'Autocuidado por semana': answers.q2 || '',
+        'Ciclo afeta produtividade': answers.q3 || '',
+        'Fase mais difícil': answers.q4 || '',
+        'O que mudaria na rotina': answers.q5 || '',
+        'Usa app de ciclo': answers.q6 || '',
+        'Utilidade da Selene (1-5)': answers.q7 || '',
+        'Função mais valiosa': answers.q8 || '',
+        'Disposição a pagar': answers.q9 || '',
+        'E-mail': answers.q10 || '',
+      })
+    }).catch(() => {});
+  }
+
+  showScreen(0);
+</script>
+</body>
+</html>
